@@ -1,0 +1,223 @@
+﻿<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeNet.uz - Final Security Edition</title>
+    <style>
+        :root {
+            --apple-blue: #0071e3;
+            --apple-red: #ff453a;
+            --apple-green: #34c759;
+            --bg-color: #ffffff;
+            --text-color: #1d1d1f;
+            --card-bg: #f5f5f7;
+            --border-color: rgba(0,0,0,0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #000000;
+            --text-color: #f5f5f7;
+            --card-bg: #1c1c1e;
+            --border-color: rgba(255,255,255,0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, sans-serif; }
+        body { background: var(--bg-color); color: var(--text-color); height: 100vh; overflow: hidden; display: flex; flex-direction: column; transition: 0.5s; }
+
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 12px 30px; background: rgba(var(--bg-color), 0.8);
+            backdrop-filter: blur(20px); border-bottom: 1px solid var(--border-color); z-index: 1000;
+        }
+
+        .meter-section { width: 160px; cursor: pointer; }
+        .prog-bg { width: 100%; height: 6px; background: rgba(0,0,0,0.1); border-radius: 10px; margin: 4px 0; overflow: hidden; }
+        #prog-fill { width: 0%; height: 100%; background: var(--apple-green); transition: 0.8s ease; }
+
+        .logo-text { font-weight: 800; font-size: 22px; cursor: pointer; color: var(--apple-blue); position: absolute; left: 50%; transform: translateX(-50%); }
+
+        .nav-right { display: flex; align-items: center; gap: 15px; }
+        .profile-btn { display: flex; align-items: center; gap: 8px; padding: 5px 12px; background: var(--card-bg); border-radius: 20px; cursor: pointer; border: 1px solid var(--border-color); }
+
+        #main-ui { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        .search-area { width: 90%; max-width: 600px; position: relative; }
+        input {
+            width: 100%; padding: 22px 30px; border-radius: 35px; border: 1px solid var(--border-color);
+            background: var(--card-bg); color: var(--text-color); font-size: 18px; outline: none; text-align: center;
+        }
+        input:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        #ai-label { margin-top: 12px; font-size: 13px; font-weight: 600; min-height: 20px; opacity: 0; }
+
+        .widget-row { display: flex; gap: 12px; margin-top: 35px; }
+        .widget { background: var(--card-bg); padding: 12px 20px; border-radius: 18px; border: 1px solid var(--border-color); cursor: pointer; font-size: 13px; font-weight: 600; }
+
+        #break-screen { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: #000; color: #fff; z-index: 9999; flex-direction: column; align-items: center; justify-content: center; }
+        #results { display: none; flex: 1; width: 100%; }
+        iframe { width: 100%; height: 100%; border: none; }
+
+        .modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--bg-color); padding: 30px; border-radius: 25px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); z-index: 2000; width: 90%; max-width: 380px; border: 1px solid var(--border-color); text-align: center; }
+        .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(10px); z-index: 1500; }
+        .btn-p { background: var(--apple-blue); color: #fff; padding: 14px; border-radius: 18px; border: none; font-weight: 700; width: 100%; margin-top: 15px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div id="break-screen">
+        <h1>Tanaffus 🌙</h1>
+        <h2 id="break-timer" style="font-size: 50px; margin-top: 20px; color: var(--apple-blue);">15:00</h2>
+    </div>
+
+    <header>
+        <div class="meter-section" onclick="openModal('status-modal')">
+            <div style="font-size: 10px; font-weight: 800;">XULQ: <span id="status-text">YAXSHI</span></div>
+            <div class="prog-bg"><div id="prog-fill"></div></div>
+            <div id="work-timer" style="font-size: 10px; font-weight: 700; color: var(--apple-blue);">30:00</div>
+        </div>
+        <div class="logo-text" onclick="goHome()">SafeNet.uz</div>
+        <div class="nav-right">
+            <button style="background:none; border:none; cursor:pointer;" onclick="toggleTheme()">🌓</button>
+            <div class="profile-btn" onclick="openModal('profile-modal')">
+                <div style="width:24px; height:24px; background:var(--apple-blue); border-radius:50%; color:white; font-size:12px; display:flex; align-items:center; justify-content:center;">S</div>
+                <span style="font-size: 12px; font-weight: 700;">Profil</span>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-ui">
+        <h1>SafeNet</h1>
+        <div class="search-area">
+            <input type="text" id="query" placeholder="Qidiruvni boshlang..." oninput="aiPulse()" onkeypress="if(event.key==='Enter') startSearch()">
+            <div id="ai-label">AI tahlil qilmoqda...</div>
+        </div>
+        <div class="widget-row">
+            <div class="widget" onclick="openModal('check-modal')">🔍 Site Check</div>
+            <div class="widget" onclick="alert('VPN Shield: Faol ✅')">🛡️ Anti-VPN</div>
+            <div class="widget" onclick="openModal('admin-modal')">⚙️ Admin</div>
+        </div>
+        <button id="search-btn" class="btn-p" style="width: auto; padding: 18px 80px; margin-top: 40px;" onclick="startSearch()">Qidirish</button>
+    </main>
+
+    <div id="results"><iframe id="frame"></iframe></div>
+    <div class="overlay" id="overlay" onclick="closeModals()"></div>
+
+    <div id="status-modal" class="modal">
+        <h3>Xulq-atvor Tahlili</h3>
+        <p id="status-desc" style="margin-top: 15px; font-size: 14px; line-height: 1.5;"></p>
+        <button class="btn-p" onclick="closeModals()">Yopish</button>
+    </div>
+
+    <div id="profile-modal" class="modal">
+        <h3>SafeNet Profil</h3>
+        <p style="margin: 10px 0; font-size: 14px;">Foydalanuvchi: <b>Uzb_User</b></p>
+        <p style="font-size: 14px;">ID: <b>#SN-2026</b></p>
+        <button class="btn-p" onclick="closeModals()">Yopish</button>
+    </div>
+
+    <div id="block-modal" class="modal">
+        <h2 style="color:var(--apple-red)">TAQIQLANDI!</h2>
+        <p id="block-msg" style="margin-top: 15px; font-weight: 600;"></p>
+        <button class="btn-p" onclick="closeModals()">Tushundim</button>
+    </div>
+
+    <div id="admin-modal" class="modal">
+        <h3>Admin Kirish</h3>
+        <input type="password" id="adminPass" placeholder="Parol" style="margin-top:15px; width:100%; border-radius:12px; border:1px solid #ddd; padding:10px;">
+        <button class="btn-p" onclick="verifyAdmin()">Reset Score</button>
+    </div>
+
+    <div id="check-modal" class="modal">
+        <h3>Site Scanner</h3>
+        <input type="text" id="site-url" placeholder="Sayt manzili..." style="margin-top:15px; width:100%; border-radius:12px; border:1px solid #ddd; padding:10px;">
+        <button class="btn-p" onclick="runCheck()">Skanerlash</button>
+    </div>
+
+    <script>
+        const forbidden = ['1xbet', 'porn', 'sex', 'xnxx', 'xvid', 'nude', 'sik', 'am', 'jalap', 'casino', 'betting', 'xxx', 'po'];
+        let score = localStorage.getItem('sn_score') ? parseInt(localStorage.getItem('sn_score')) : 0;
+        let workTime = 1800; let breakTime = 900; let isBreak = false;
+
+        function checkVPN() {
+            if(new Date().getTimezoneOffset() !== -300) {
+                document.body.innerHTML = "<div style='height:100vh; background:#0071e3; color:white; display:flex; align-items:center; justify-content:center; text-align:center;'><h1>🛑 VPN ANIQLANDI!<br>SafeNet faqat O'zbekistonda ishlaydi.</h1></div>";
+                return true;
+            }
+            return false;
+        }
+
+        window.onload = () => { if(!checkVPN()) { refreshMeter(); setInterval(updateTimers, 1000); } };
+
+        function refreshMeter() {
+            const bar = document.getElementById('prog-fill');
+            const txt = document.getElementById('status-text');
+            const input = document.getElementById('query');
+            const btn = document.getElementById('search-btn');
+            
+            bar.style.width = score + '%';
+            
+            if(score >= 100) {
+                txt.innerText = "BLOKLANDI"; txt.style.color = "red"; bar.style.background = "red";
+                input.disabled = true; input.placeholder = "Siz bloklangansiz!";
+                btn.disabled = true; btn.style.background = "#ccc";
+                document.getElementById('status-desc').innerHTML = "<b>Xulq 100%.</b> Qidiruv butunlay to'xtatildi! Admin bilan bog'laning.";
+            } else {
+                txt.innerText = score >= 50 ? "O'RTACHA" : "YAXSHI";
+                txt.style.color = score >= 50 ? "orange" : "var(--apple-green)";
+                bar.style.background = score >= 50 ? "orange" : "var(--apple-green)";
+                input.disabled = false; btn.disabled = false; btn.style.background = "var(--apple-blue)";
+                document.getElementById('status-desc').innerHTML = `Sizning xulqingiz <b>${100-score}%</b> xavfsiz. Bloklanmaslik uchun taqiqlangan so'zlardan qoching.`;
+            }
+        }
+
+        function aiPulse() {
+            const lbl = document.getElementById('ai-label');
+            const val = document.getElementById('query').value.toLowerCase().trim();
+            if(!val) { lbl.style.opacity = '0'; return; }
+            lbl.style.opacity = '1';
+            const bad = forbidden.some(w => val === w || (val.length >= 2 && w.startsWith(val)));
+            lbl.innerText = bad ? "⚠️ XAVF ANIQLANDI!" : "AI sintez qilmoqda...";
+            lbl.style.color = bad ? "red" : "var(--apple-blue)";
+        }
+
+        function startSearch() {
+            const val = document.getElementById('query').value.toLowerCase().trim();
+            if(!val || score >= 100) return;
+            if(forbidden.some(w => val.includes(w))) {
+                score = Math.min(score + 10, 100);
+                localStorage.setItem('sn_score', score);
+                refreshMeter();
+                document.getElementById('block-msg').innerText = `"${val}" taqiqlangan so'z!`;
+                openModal('block-modal');
+            } else {
+                document.getElementById('main-ui').style.display = 'none';
+                document.getElementById('results').style.display = 'block';
+                document.getElementById('frame').src = `https://www.bing.com/search?q=${encodeURIComponent(val)}&adlt=strict`;
+            }
+        }
+
+        function updateTimers() {
+            if(!isBreak) {
+                if(workTime > 0) {
+                    workTime--;
+                    let m = Math.floor(workTime/60); let s = workTime%60;
+                    document.getElementById('work-timer').innerText = `${m}:${s < 10 ? '0'+s : s}`;
+                } else { isBreak = true; document.getElementById('break-screen').style.display = 'flex'; }
+            } else {
+                if(breakTime > 0) {
+                    breakTime--;
+                    let m = Math.floor(breakTime/60); let s = breakTime%60;
+                    document.getElementById('break-timer').innerText = `${m}:${s < 10 ? '0'+s : s}`;
+                } else { location.reload(); }
+            }
+        }
+
+        function toggleTheme() { document.body.dataset.theme = document.body.dataset.theme === "dark" ? "light" : "dark"; }
+        function openModal(id) { document.getElementById(id).style.display = 'block'; document.getElementById('overlay').style.display = 'block'; }
+        function closeModals() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); document.getElementById('overlay').style.display = 'none'; }
+        function goHome() { document.getElementById('main-ui').style.display = 'flex'; document.getElementById('results').style.display = 'none'; }
+        function runCheck() { const url = document.getElementById('site-url').value.toLowerCase(); alert(forbidden.some(w => url.includes(w)) ? "❌ XAVFLI!" : "✅ XAVFSIZ."); closeModals(); }
+        function verifyAdmin() { if(document.getElementById('adminPass').value === "11223344") { score = 0; localStorage.setItem('sn_score', 0); refreshMeter(); closeModals(); } else alert("Xato!"); }
+    </script>
+</body>
+</html>
